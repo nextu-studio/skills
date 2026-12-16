@@ -50,12 +50,14 @@ Steps: `s6_copy` = ad copy (JSON) · `s8_product_prompt` = product-photo prompt 
 
 | Command | Purpose |
 |---|---|
-| `nextu derive <id> <step> [flags]` | Compute a downstream step deterministically using Next U's own logic (zero drift, no generation). `step` ∈ `s14_starting_frames` \| `s16_video_prompts` \| `s18_music` \| `s10_person_photo` \| `s11a_outfit`. |
+| `nextu timeline <id> --json` | Read the S21 timeline and its current `expectedUpdatedAt` value without changing the project. |
+| `nextu derive <id> <step> [flags]` | Compute a downstream step deterministically using Next U's own logic (zero drift, no generation). `step` ∈ `s14_starting_frames` \| `s16_video_prompts` \| `s18_music` \| `s10_person_photo` \| `s11a_outfit` \| `s21_edit`. |
 
 Step notes for `derive`:
 - `s14_starting_frames` / `s16_video_prompts` / `s18_music` — parsed from the saved `s7_script`; video projects only.
 - `s10_person_photo` — spokesperson "character identity sheet" prompt (template fill). Needs a spokesperson (`--kol`/`--name`, or `attach --role kol`). Flags: `--bg <pure white|light grey|dark grey studio|navy blue>`, `--angles 微笑,開心` (Chinese expressions only: 微笑/開心/溫柔/滿足/驚喜/憤怒/悲傷; empty = none). Invalid `bg`/`angles` are rejected (must match the website's options).
 - `s11a_outfit` — outfit-change prompt (template fill). Needs a spokesperson. Flag: `--accessories` / `--no-accessories` (else auto-derived from product category / uploaded accessory images).
+- `s21_edit` — initialize editing defaults for a video project with existing scenes. For precise changes use `nextu derive <id> s21_edit --timeline '<JSON>' --json` or `--timeline '@timeline.json'` with `nextu-cli` 0.2.0 or later. Read the timeline first. See [the patch format and example](video-pipeline.md#edit-an-existing-timeline). Saving edits does not enqueue a render.
 
 ## Plan & estimate (read-only, no charge)
 
@@ -80,7 +82,7 @@ Asynchronous: each returns a `jobId` (after charging); poll for the result, whic
 
 | Command | Purpose |
 |---|---|
-| `nextu compose <id>` | Stitch all scene videos + music + subtitles into the final master. **No credits** (internal FFmpeg step). Best after `derive s21_edit`. Idempotent on the same materials. |
+| `nextu compose <id>` | Stitch all scene videos + music + subtitles into the final master. **No credits** (internal FFmpeg step). Verify the saved timeline first. A changed edit may create a new composition job. |
 | `nextu get-compose <id> <jobId>` | Poll the compose job. `done=true` → playable/downloadable master URL (also persisted to the works library, cross-device). |
 
 ## Exit codes
