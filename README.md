@@ -22,12 +22,16 @@ skills/
     SKILL.md                # the skill: setup + the prepare→generate→save loop
     reference/
       commands.md           # full command/flag reference
-      video-pipeline.md     # S7 script → S12 → derive S14/S16/S18
+      video-pipeline.md     # S7 script → S14/S16/S18 → S21 editing → S22 master
 ```
 
 Root `plugin.json` and `mcp.json` provide a portable Agent Plugins package. The
 existing Claude manifest remains available. The MCP endpoint is public HTTPS;
 the package contains no credentials or pre-authorized account mapping.
+
+## Edit a video timeline
+
+Version 0.3.0 covers clip reordering, source trims, playback speed, subtitle timing, music selection, timing, gain and fades. See the [MCP workflow](skills/nextu-ad-mcp/references/video-workflow.md#edit-an-existing-timeline) or the [CLI workflow](skills/nextu-ad-studio/reference/video-pipeline.md#edit-an-existing-timeline). The CLI path requires `nextu-cli` 0.2.0 or later. Saving edits and rendering a new video are separate actions.
 
 ## ChatGPT with remote MCP
 
@@ -36,7 +40,7 @@ the package contains no credentials or pre-authorized account mapping.
 3. Load the MCP skill or plugin through the interface supported by your ChatGPT environment, then enable the connected NEXT U tools in a new conversation. Standalone/local skills and package installation availability differ by surface; see [OpenAI's skills documentation](https://learn.chatgpt.com/docs/build-skills).
 4. Ask for a connection check or estimate first. For local photos, upload them to a NEXT U project on the website before asking the remote tools to use that project. A ChatGPT attachment is not automatically uploaded to NEXT U.
 
-The versioned package is downloadable from `https://nextu.studio/skills/nextu-ad-studio-0.2.0.zip` after deployment. This source bundle is **not a published or approved OpenAI directory listing**. Public submission/review and account OAuth remain separate steps.
+The versioned package is downloadable from `https://nextu.studio/skills/nextu-ad-studio-0.3.0.zip` after deployment. This source bundle is **not a published or approved OpenAI directory listing**. Public submission/review and account OAuth remain separate steps.
 
 ## CLI skill prerequisite: the `nextu` CLI + a token
 
