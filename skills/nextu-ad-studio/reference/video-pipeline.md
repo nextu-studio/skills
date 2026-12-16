@@ -102,6 +102,44 @@ nextu derive <id> s11a_outfit --accessories              #   auto-derived from c
 
 `s10` mirrors the autopilot exactly; `s11a` mirrors the manual S11A step (which the autopilot deliberately skips because it needs user-supplied outfit references). Both write the prompt back to the project (`personPhotoPrompt` / `outfitPrompt`) — they produce **prompts, not pictures**. Rendering those images is the paid production half, and the CLI does it: `nextu generate-image <id> 11` (person, S11) and `nextu generate-image <id> 112` (outfit-changed, S11B).
 
+## Edit an existing timeline
+
+Use `nextu-cli` 0.2.0 or later. With the selected project ID in `$id`, run
+`nextu timeline "$id" --json`. This returns the timeline directly. Inspect
+`clips` for missing video before export. Do not regenerate footage for an edit.
+
+Create a JSON patch using the current snapshot. Send it as inline JSON with
+`--timeline` or save it as `timeline.json` and run
+`nextu derive "$id" s21_edit --timeline '@timeline.json' --json`. Pass just the
+patch in the file. The command wraps it in `timeline`. Omit unspecified fields.
+
+Send only the requested changes. Use seconds for all times and one entry per edited position.
+
+- Copy `expectedUpdatedAt` from the latest timeline read. The example assumes a project with exactly two clips and uses a sample timestamp.
+- `order` lists **all original zero-based positions once**. Use `clips[].position` from the same **pre-reorder** snapshot, even when a scene appears twice. A position identifies one occurrence. `sceneIdx` identifies the source scene.
+- `trimStart` and `trimEnd` are absolute offsets within `sourceDuration`, before speed changes. Keep at least 0.5 seconds or the full source if shorter. `speed` ranges from 0.5 to 2 in 0.01 steps. Each output clip may last up to 600 seconds. To reset an occurrence, send only `{ "position": 0, "reset": true }` for that position.
+- `subtitleTrim` uses playback seconds within the retimed clip. Keep it within the clip's visible `span`, allowing for transition overlap. `bgmTrim` uses seconds on the final timeline, including overlaps. Keep at least 0.1 seconds for either window. Use `{ "start": 0.2, "end": 1.5 }`, omit `end` to follow the track end, or send `null` to clear the trim. Trimming music keeps its original clock.
+- `bgmVolumeDb` ranges from -60 to +6 dB. `bgmFadeIn` and `bgmFadeOut` each allow 0 to 60 seconds. A returned index of `-1` means automatic selection of the latest available track. Never submit `-1`. To switch music use `selectedBGMIndex` from `availableBGMIndexes`, or `-2` for silence.
+
+In this example the first source is at least 3 seconds long. The first clip moves to second place. Its 2.5 seconds of retained footage play for 2 seconds at 1.25×. Check that the new total allows the requested music window.
+
+```json
+{
+  "expectedUpdatedAt": 1797420000000,
+  "order": [1, 0],
+  "clips": [
+    { "position": 0, "trimStart": 0.5, "trimEnd": 3, "speed": 1.25,
+      "subtitleTrim": { "start": 0.2, "end": 1.8 } }
+  ],
+  "bgmTrim": { "start": 0.4, "end": 3 },
+  "bgmVolumeDb": -14,
+  "bgmFadeIn": 0.5,
+  "bgmFadeOut": 1
+}
+```
+
+Check the returned `timeline` for the new order, trims, speed, music, `totalSeconds` and fresh `expectedUpdatedAt`. On a 409 conflict, read again and match the intended clips before rebuilding the patch. After an uncertain response, read back before retrying. Applying the same permutation twice can undo the edit. If the timeline is unavailable, report that the change is unverified. Only compose when the user wants a new master.
+
 ## Notes
 
 - If a non-clothing product's script needs "wearable" wording, note that the CLI path uses only deterministic category rules (it never calls a classifier LLM), so ambiguous wearables may need the category set explicitly (`nextu set-inputs <id> --category <apparel id>`).

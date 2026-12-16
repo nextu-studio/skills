@@ -1,6 +1,6 @@
 ---
 name: nextu-ad-studio
-description: "Create product ads through the local nextu CLI in a coding agent or ChatGPT Work environment with terminal access. Use for CLI-driven copy, product photos, scripts, media generation and local-image upload. Requires an installed CLI and NEXT U login; for a connected remote MCP workflow use nextu-ad-mcp."
+description: "Create product ads through the local nextu CLI in a coding agent or ChatGPT Work environment with terminal access. Use for CLI-driven copy, product photos, scripts, timeline editing, media generation and local-image upload. Requires an installed CLI and NEXT U login. For a connected remote MCP workflow use nextu-ad-mcp."
 ---
 
 # Next U Ad Studio (via the `nextu` CLI)
@@ -58,6 +58,14 @@ echo "$NEXTU_TOKEN" | nextu login --token-stdin
 > config file does not take it back.
 
 Token is stored at `~/.nextu/config.json` (0600). Env overrides: `NEXTU_API_TOKEN`, `NEXTU_BASE_URL`. Precedence: flag > env > config > default (`https://nextu.studio`). The token is only ever sent to trusted hosts (nextu.studio + subdomains over https, or localhost) — a hostile `--url` cannot exfiltrate it.
+
+## Edit an existing video
+
+For timeline edits use `nextu-cli` 0.2.0 or later. Read `nextu timeline <id> --json`
+first and follow [Edit an existing timeline](reference/video-pipeline.md#edit-an-existing-timeline).
+Apply only the requested changes with `derive <id> s21_edit --timeline`. Verify
+the returned timeline before reporting success. Skip generation for edit-only
+requests and compose only if the user wants a new master.
 
 ## Workflow
 
@@ -169,7 +177,7 @@ sleep 90 && nextu generation <id> <jobId>
 nextu generate-video <id> 0              # oneShot/unboxing auto-chain the previous scene's last frame — order matters
 sleep 65 && nextu generation <id> <jobId>    # must reach done before starting the next scene
 
-# Final master (S22) — free (compute only, no credits). Best after `derive s21_edit`.
+# Final master (S22) — only when requested. Initialize defaults for a new project.
 nextu derive <id> s21_edit               # scene order / subtitles / BGM pick / auto-compose flags
 nextu compose <id>                       # → jobId
 sleep 100 && nextu get-compose <id> <jobId>  # "✅ 母片完成" → playable/downloadable master URL
@@ -184,7 +192,7 @@ Zero-drift & no-loophole guarantees: prompts / reference-image selection / param
 - **Follow the `prepare` save-contract exactly.** It is the source of truth for each step's format.
 - **Every command takes `--json`** — use it when scripting so you parse structured data, not prose. `prepare --json` returns `{ instructions, contract, prompt, images[], appliedConcept, conceptOptions[] }`; `save`/`derive --json` return `{ applied: [...] }`.
 - **`save`/`derive` return `applied`** = the fields actually written. Empty/duplicate is a no-op, not an error.
-- **Ordering:** product name must exist before `prepare` (set it, extract it, or the extract must have filled it). `s12_scene_photo` and every `derive` step need a saved `s7_script` first. `s7_script` is best after `set-settings` (video model / direction / duration).
+- **Ordering:** product name must exist before `prepare` (set it, extract it, or the extract must have filled it). `s12_scene_photo` needs a saved `s7_script`. Editing an existing timeline needs video scenes, so skip script generation. `s7_script` is best after `set-settings` (video model / direction / duration).
 - **Errors are actionable:** 422 lists exactly which fields are wrong → fix and re-`save`. 404 → wrong project id (`nextu projects`). 401 → re-`login`. 503 → the site's MCP endpoint is dormant.
 - **Non-destructive by default:** `extract` only fills blank fields and de-dupes images; re-running is safe.
 - **All changes sync to the user's Next U account** and appear in the web app.
@@ -192,4 +200,4 @@ Zero-drift & no-loophole guarantees: prompts / reference-image selection / param
 ## Reference
 
 - `reference/commands.md` — every command and flag, mirroring the CLI exactly.
-- `reference/video-pipeline.md` — the full S7 → S12 → S14/S16/S18 video sequence with step semantics and prerequisites.
+- `reference/video-pipeline.md` — the video sequence, timeline patch format and editing examples.

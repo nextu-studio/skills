@@ -26,9 +26,10 @@ runtime contracts establish that their outputs are still usable.
    waiting for each result when the next scene depends on its ending frame.
    Generate requested background music with `generate_music`, then retrieve it
    through `get_generation`. Honor the selected settings and authorized budget.
-9. Derive `s21_edit` and use `set_project_settings` for intended scene subtitles
-   or subtitle enablement. Do not silently replace existing editing choices.
-10. Call `compose_video({projectId})`, store its job ID, and poll
+9. Use `set_project_settings` for subtitle text or enablement before reading
+   the timeline. For a new project, `derive_step` with `step: "s21_edit"` alone
+   initializes editing defaults. For specific edits follow the procedure below.
+10. When the user requests a master, call `compose_video({projectId})`, store its job ID, and poll
     `get_compose({projectId, jobId})`. Composition costs **0 NEXT U credits**;
     paid image/video/music generation is charged when it starts and failures
     are automatically refunded. Return the actual final URL on success.
@@ -38,3 +39,40 @@ reads the composition status; the worker creates the final master separately.
 If a tool returns pending, preserve the IDs and report the pending step after a
 bounded polling batch. If it returns failed/canceled, report the actual error;
 do not promise a finished asset or blindly start another paid generation.
+
+## Edit an existing timeline
+
+Use `get_project({id})` and inspect the timeline. If the connected tools lack
+timeline support, stop and ask the user to refresh the connection. If a clip
+has no video, report the gap before export. Do not start paid generation to fix it.
+
+Pass the object below as the `timeline` argument of
+`derive_step({projectId, step: "s21_edit", timeline})`. Keep the returned project
+ID unchanged. Omit fields the user did not ask to change.
+
+Send only the requested changes. Use seconds for all times and one entry per edited position.
+
+- Copy `expectedUpdatedAt` from the latest timeline read. The example assumes a project with exactly two clips and uses a sample timestamp.
+- `order` lists **all original zero-based positions once**. Use `clips[].position` from the same **pre-reorder** snapshot, even when a scene appears twice. A position identifies one occurrence. `sceneIdx` identifies the source scene.
+- `trimStart` and `trimEnd` are absolute offsets within `sourceDuration`, before speed changes. Keep at least 0.5 seconds or the full source if shorter. `speed` ranges from 0.5 to 2 in 0.01 steps. Each output clip may last up to 600 seconds. To reset an occurrence, send only `{ "position": 0, "reset": true }` for that position.
+- `subtitleTrim` uses playback seconds within the retimed clip. Keep it within the clip's visible `span`, allowing for transition overlap. `bgmTrim` uses seconds on the final timeline, including overlaps. Keep at least 0.1 seconds for either window. Use `{ "start": 0.2, "end": 1.5 }`, omit `end` to follow the track end, or send `null` to clear the trim. Trimming music keeps its original clock.
+- `bgmVolumeDb` ranges from -60 to +6 dB. `bgmFadeIn` and `bgmFadeOut` each allow 0 to 60 seconds. A returned index of `-1` means automatic selection of the latest available track. Never submit `-1`. To switch music use `selectedBGMIndex` from `availableBGMIndexes`, or `-2` for silence.
+
+In this example the first source is at least 3 seconds long. The first clip moves to second place. Its 2.5 seconds of retained footage play for 2 seconds at 1.25×. Check that the new total allows the requested music window.
+
+```json
+{
+  "expectedUpdatedAt": 1797420000000,
+  "order": [1, 0],
+  "clips": [
+    { "position": 0, "trimStart": 0.5, "trimEnd": 3, "speed": 1.25,
+      "subtitleTrim": { "start": 0.2, "end": 1.8 } }
+  ],
+  "bgmTrim": { "start": 0.4, "end": 3 },
+  "bgmVolumeDb": -14,
+  "bgmFadeIn": 0.5,
+  "bgmFadeOut": 1
+}
+```
+
+Check the returned `timeline` for the new order, trims, speed, music, `totalSeconds` and fresh `expectedUpdatedAt`. On a 409 conflict, read again and match the intended clips before rebuilding the patch. After an uncertain response, read back before retrying. Applying the same permutation twice can undo the edit. If the timeline is unavailable, report that the change is unverified. Only compose when the user wants a new master.
