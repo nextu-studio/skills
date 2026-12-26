@@ -28,7 +28,7 @@ Precedence for site/token: `--flag` > env (`NEXTU_BASE_URL` / `NEXTU_API_TOKEN`)
 |---|---|
 | `nextu create [--title <t>] [--output copy\|photo\|video]` | Create a project; prints its id. |
 | `nextu set-inputs <id> [flags]` | S1–S5 inputs. Flags: `--output copy\|photo\|video`, `--category <N>`, `--name <s>`, `--desc <s>`, `--kol` / `--no-kol`, `--kol-name <s>`, `--kol-style <s>`, `--kol-notes <s>`. Only the flags you pass are updated. |
-| `nextu set-settings <id> [flags]` | S5.5 generation settings. Flags: `--video-model grok\|grok15\|seedance\|seedance25`, `--direction oneShot\|imagePromo\|unboxing`, `--unboxing-person` / `--no-unboxing-person`, `--image-ar <r>`, `--video-ar <r>`, `--image-res <r>`, `--video-res <r>`, `--duration <N>` (or a value that clears it), `--mode manual\|auto`. |
+| `nextu set-settings <id> [flags]` | S5.5 generation settings. Flags: `--video-model grok\|grok15\|seedance\|seedance25\|happywan\|muse2`, `--direction oneShot\|imagePromo\|unboxing`, `--unboxing-person` / `--no-unboxing-person`, `--image-ar <r>`, `--video-ar <r>`, `--image-res <r>`, `--video-res <r>`, `--duration <N>` (or a value that clears it), `--mode manual\|auto`. |
 
 ## Bring in a product
 
@@ -75,7 +75,7 @@ Asynchronous: each returns a `jobId` (after charging); poll for the result, whic
 |---|---|
 | `nextu generate-image <id> <9\|11\|13\|15\|112> [--scene N]` | Generate one image for a slot: 9=product · 11=person · 13=scene · 112=outfit-changed person · 15=per-scene start frame (**requires `--scene N`**, 0-based). Prompt + reference images come from the matching authoring step (S8/S10/S12/S14 …). |
 | `nextu generate-music <id>` | Generate background music (S19). Requires `derive s18_music` first. Provider (Minimax 50 / Suno 20 credits) follows the project's setting. |
-| `nextu generate-video <id> <sceneIndex>` | Generate one video scene (S17). Requires `derive s16_video_prompts` first. **Generate scenes in order 0,1,2…** — oneShot/unboxing chain the previous scene's last frame server-side. |
+| `nextu generate-video <id> <sceneIndex>` | Generate one video scene (S17). Requires `derive s16_video_prompts` first. **Generate scenes in order 0,1,2…** — only Grok oneShot/unboxing chains the previous scene's last frame. HappyWan and Muse Video 2.0 use ordered reference images and skip S14/S15. |
 | `nextu generation <id> <jobId>` | Poll an image/music/video job. `done=true` → result URL (written back). Failed → auto-refunded. `written=false` on a done video means the scene changed since start — the URL is still returned. |
 
 ## Compose the final master (S22 — free, compute only)

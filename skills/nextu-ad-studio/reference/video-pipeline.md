@@ -15,17 +15,35 @@ For **video** projects. One true generation step (the script), one optional scen
 - Recommended before the script — set the shoot settings so the script is written for them:
 
 ```bash
-nextu set-settings <id> \
-  --video-model grok \          # grok | grok15 | seedance | seedance25
-  --direction imagePromo \      # oneShot | imagePromo | unboxing
-  --video-ar 9:16 \
-  --video-res 1080p \
-  --duration 15                 # seconds
+nextu set-settings "$id" --video-model grok --direction imagePromo --video-ar 9:16 --video-res 720p --duration 15
 # unboxing style with a person on camera:
 #   nextu set-settings <id> --direction unboxing --unboxing-person
 ```
 
 Use `nextu options` to see the legal `--video-model` / `--direction` / aspect-ratio / resolution values, and the marketing-concept list for the product's category.
+
+## Reference images
+
+Choose an enabled model from `videoModels`. Check `videoModelOptions` for the
+allowed resolutions and credits per second. If the requested model is missing,
+stop and ask before switching. Do not start a paid job on a fallback model.
+
+| Model | ID | Resolution | Example reference |
+| --- | --- | --- | --- |
+| HappyWan | `happywan` | 720p or 1080p | `Image1` for the product, `Image2` for the setting |
+| Muse Video 2.0 | `muse2` | 720p only | `@Image1` for the product, `@Image2` for the setting |
+
+Use 1–9 images per scene. Number them in the actual order sent for that scene.
+On a model change, prepare and save a new `s7_script` using its current contract.
+In Step 5, keep `Scene N:`, `References:` and `Video Prompt:` for each scene.
+Derive `s16_video_prompts` again. Check each reference against the selected
+product, person, outfit or environment images (S9/S11/S112/S13). Skip S14/S15.
+Neither model chains the previous scene’s final frame. Recheck the plan after
+derivation, resolve warnings and confirm the budget before generating media.
+
+Run `nextu options --json`, then choose one setting, for example
+`nextu set-settings "$id" --video-model happywan --video-res 1080p` or
+`nextu set-settings "$id" --video-model muse2 --video-res 720p`.
 
 ## 1. Script — `s7_script` (generate)
 
@@ -54,6 +72,7 @@ printf '%s' "$PROMPT" | nextu save <id> s12_scene_photo --stdin
 Each reads the saved script and runs Next U's own parser server-side — identical to what the website computes. Nothing for you to write.
 
 ```bash
+# Only when videoModelOptions indicates requiresStartingFrame:
 nextu derive <id> s14_starting_frames   # from Step 4: per-scene first-frame prompts (+ brand-logo injection),
                                         #   scene assets, resets scene index, clears S15 reference selections
 nextu derive <id> s16_video_prompts     # from Step 5: per-scene motion / video prompts (+ records source script)
