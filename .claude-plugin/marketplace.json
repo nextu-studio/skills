@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Agent Skills for Next U — the AI ad-creation studio. Prepare, estimate, edit and produce ads through a connected remote MCP server or the local nextu CLI.",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "plugins": [
     {
       "name": "nextu-ad-studio",
       "source": "./",
       "description": "Includes nextu-ad-mcp for connected remote tools and nextu-ad-studio for terminal agents. Your model writes copy and prompts; Next U handles projects, estimates, paid media generation and free final composition.",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "name": "nextu-ad-studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Create NEXT U ads and edit video timelines through connected remote MCP tools or a local nextu CLI. Review estimates before paid media generation; final composition costs zero credits.",
   "author": {
     "name": "Next U",

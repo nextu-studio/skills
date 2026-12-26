@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "nextu-ad-studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Create ads and edit video timelines with NEXT U through a connected remote MCP server or a local nextu CLI. Review estimates before paid media generation.",
   "author": { "name": "Next U", "url": "https://nextu.studio" },
   "homepage": "https://nextu.studio/skill",
