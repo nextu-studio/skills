@@ -30,7 +30,9 @@ read the user's disk or use a personal model API key.
 ## Choose or create a project
 
 1. Call `health_check` if checking the connection, then `get_project_options`
-   to discover current allowed options and model settings.
+   to discover current allowed options and model settings. For HappyWan
+   (`happywan`) or Muse Video 2.0 (`muse2`), check `videoModelOptions` and follow
+   [Reference images](references/video-workflow.md#reference-images) before writing S7.
 2. For an existing project, use `list_projects`, then `get_project({id})`.
    The latter returns a summary, not the full project data. Select an unambiguous
    project; ask when several match. Do not pretend the summary contains full scripts.
