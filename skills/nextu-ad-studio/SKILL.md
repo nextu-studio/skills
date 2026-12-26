@@ -92,6 +92,10 @@ You can combine them. `--category` must be a valid id — see step 3.
 nextu options            # or: nextu options --json
 ```
 
+For HappyWan (`happywan`) and Muse Video 2.0 (`muse2`), use CLI 0.3.0 or later.
+Read `videoModelOptions` and [the reference image workflow](reference/video-pipeline.md#reference-images)
+before writing S7. These models skip S14/S15.
+
 Returns the legal category ids (with names), output functions, video models, direction styles, aspect ratios, resolutions, and **the marketing-concept list per category**. Always pick `--category`, `--video-model`, `--direction`, and any `--concept` from here — don't invent values.
 
 ### 4. Generate
@@ -128,7 +132,7 @@ Set settings, generate the script, then **derive** the downstream steps determin
 ```bash
 nextu set-settings <id> --video-model grok --direction imagePromo --video-ar 9:16 --duration 15
 nextu prepare <id> s7_script   # → generate script per contract → nextu save <id> s7_script --file script.json
-nextu derive  <id> s14_starting_frames   # first-frame prompts (parsed from your script)
+nextu derive  <id> s14_starting_frames   # only if requiresStartingFrame is true
 nextu derive  <id> s16_video_prompts     # per-scene motion prompts
 nextu derive  <id> s18_music             # background-music prompt
 ```
