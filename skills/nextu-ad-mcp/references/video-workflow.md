@@ -4,6 +4,11 @@ Read current descriptors and use `get_project_options` before selecting settings
 This is the dependency order; skip completed steps only when the project and
 runtime contracts establish that their outputs are still usable.
 
+For HappyWan or Muse Video 2.0, see [Reference images](#reference-images).
+Use `set_project_settings` with the project ID and one model. For example,
+`{"projectId":"ID","videoModel":"happywan","videoResolution":"1080p"}` or
+`{"projectId":"ID","videoModel":"muse2","videoResolution":"720p"}`.
+
 1. Set product facts and video settings. Use a product URL or website-uploaded
    assets; the remote server cannot read a local file path.
 2. Prepare/save `s7_script` using its runtime JSON save-contract and target language.
@@ -12,14 +17,15 @@ runtime contracts establish that their outputs are still usable.
    `s11a_outfit` only for an intended outfit change with required website-uploaded
    references. Do not add a spokesperson to a product-only request.
 4. Prepare/save `s12_scene_photo` when the script calls for scene photography.
-5. Derive `s14_starting_frames`, `s16_video_prompts` and `s18_music` from the saved
+5. Derive `s14_starting_frames` only when `requiresStartingFrame` is true.
+   Derive `s16_video_prompts` and, for requested music, `s18_music` from the saved
    script. Scene indexes start at zero. Do not invent a scene count or infer one
    from a truncated project summary.
 6. Call `plan_pipeline`. Report the estimate, balance and warnings. Incomplete
    estimates need prerequisites, then another plan. Obtain authorization for
    paid outputs before starting any generation.
 7. Generate required product/person/scene images with `generate_image` steps
-   `9`, `11`, `13`, `112` as applicable. Generate starting frames with step `15`
+   `9`, `11`, `13`, `112` as applicable. Only for models requiring starting frames, use step `15`
    and the corresponding `sceneIndex`. Store each job ID and finish its
    `get_generation` polling before dependent media uses the result.
 8. Generate video scenes with `generate_video({projectId, sceneIndex})` in order,
@@ -39,6 +45,25 @@ reads the composition status; the worker creates the final master separately.
 If a tool returns pending, preserve the IDs and report the pending step after a
 bounded polling batch. If it returns failed/canceled, report the actual error;
 do not promise a finished asset or blindly start another paid generation.
+
+## Reference images
+
+Choose an enabled model from `videoModels`. Check `videoModelOptions` for the
+allowed resolutions and credits per second. If the requested model is missing,
+stop and ask before switching. Do not start a paid job on a fallback model.
+
+| Model | ID | Resolution | Example reference |
+| --- | --- | --- | --- |
+| HappyWan | `happywan` | 720p or 1080p | `Image1` for the product, `Image2` for the setting |
+| Muse Video 2.0 | `muse2` | 720p only | `@Image1` for the product, `@Image2` for the setting |
+
+Use 1–9 images per scene. Number them in the actual order sent for that scene.
+On a model change, prepare and save a new `s7_script` using its current contract.
+In Step 5, keep `Scene N:`, `References:` and `Video Prompt:` for each scene.
+Derive `s16_video_prompts` again. Check each reference against the selected
+product, person, outfit or environment images (S9/S11/S112/S13). Skip S14/S15.
+Neither model chains the previous scene’s final frame. Recheck the plan after
+derivation, resolve warnings and confirm the budget before generating media.
 
 ## Edit an existing timeline
 
